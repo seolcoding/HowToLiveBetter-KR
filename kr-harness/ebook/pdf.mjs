@@ -3,7 +3,7 @@
 // pandoc(≥3.1)과 typst(≥0.13)가 PATH에 있거나 환경변수 PANDOC·TYPST로 지정돼 있을 때만 돈다.
 // 둘 중 하나라도 없으면 로컬에서는 건너뛰고(종료코드 0), CI(환경변수 CI)에서는 실패한다.
 // 글꼴은 Noto Serif/Sans CJK KR(CI는 fonts-noto-cjk). 판면은 template.typ에서만 고친다.
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -129,6 +129,29 @@ run(PANDOC, [
   '-V', `site=${SITE}`, '-V', `repo=${REPO}`, '-V', `upstream=${UPSTREAM}`,
   '-o', typFile, mdFile,
 ]);
+// typst는 한 텍스트 덩어리에서 정규식 show 규칙(template.typ의 어절 box)이 맞을 때마다 한 단계씩
+// 깊어져 약 512번째에서 'maximum grouping depth exceeded'로 멈춘다(긴 비고·출처 한 문단).
+// 긴 줄은 문자열·코드 밖, 한글 어절 사이 공백 뒤에 폭 0인 #h(0pt)를 넣어 덩어리를 끊는다.
+const SPLIT_EVERY = 150;
+const hangul = c => /\p{Script=Hangul}/u.test(c || '');
+const splitLongRuns = line => {
+  if (line.split(' ').length <= SPLIT_EVERY) return line;
+  let out = '', inStr = false, inRaw = false, words = 0;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    out += c;
+    if (c === '\\') { if (i + 1 < line.length) out += line[++i]; continue; }
+    if (c === '"' && !inRaw) inStr = !inStr;
+    else if (c === '`' && !inStr) inRaw = !inRaw;
+    else if (c === ' ' && !inStr && !inRaw && ++words >= SPLIT_EVERY &&
+             hangul(line[i + 1]) && /[\p{Script=Hangul}.,)]/u.test(line[i - 1] || '')) {
+      out += '#h(0pt)';
+      words = 0;
+    }
+  }
+  return out;
+};
+writeFileSync(typFile, readFileSync(typFile, 'utf8').split('\n').map(splitLongRuns).join('\n'));
 const log = run(TYPST, ['compile', typFile, OUT, '--root', ROOT]);
 if (log.trim()) console.log(log.trim());
 
