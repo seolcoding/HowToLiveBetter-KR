@@ -1,0 +1,9 @@
+### 8. 찢어지는 듯한 극심한 통증이 가슴에서 등, 허리로 옮겨 가면 119에 신고하고 「찢어지듯 아프다」고 분명히 말하세요
+<!-- 成本标签: 钱=0 时间=少 毅力=否 收益=大 口径=死亡率 -->
+- 비용: 119 신고에는 돈이 들지 않습니다.
+- 쉽게: 가슴, 등, 배가 갑자기 찢어지듯 극심하게 아프면 119에 신고하세요. 「찢어지듯 아프다」고 바로 말하세요. A형 박리는 수술 없이 약만 쓰면 입원 중 사망률이 58%입니다. 전형적인 징후가 없을 때가 많아 의사가 먼저 이 병을 떠올려야 합니다. 두 팔 혈압 차이가 크거나 한쪽 맥이 안 잡히면 그것도 말하세요.
+- 이득: 국제 급성 대동맥박리 등록(IRAD)은 12개 센터의 464건을 모았습니다. 대동맥박리는 가슴과 등이 찢어지듯 아픈 병입니다. 환자가 처음 말한 증상 중 가장 흔한 것은 극심하고 날카로운 통증이었습니다. 이 통증은 갑자기 시작됐습니다. 다만 증상이 아주 다양했습니다. 한쪽 맥이 안 잡히는 전형적 징후는 15.1%에서만 나타났습니다. 입원 중 전체 사망률은 27.4%였습니다. A형 박리를 수술 없이 약만으로 치료하면 사망률이 58%였습니다. 등록 연구는 전형적 증상이 없을 때가 많아 「높은 임상적 의심이 필요하다」고 결론지었습니다. 미국심장학회·미국심장협회 2022 대동맥질환 지침은 점수표로 박리 가능성을 따집니다. 고위험 상태는 마르판 증후군 같은 결합조직병, 대동맥질환 가족력, 알려진 흉부 대동맥류 등입니다. 고위험 통증은 가슴·등·배가 갑자기, 아주 심하게, 찢어지듯 아픈 것입니다. 고위험 징후는 한쪽 맥이 안 잡히거나 두 팔의 수축기 혈압 차이가 큰 것입니다. 지침은 혈압 조절이 안 되는 것이 대동맥 파열과 박리의 알려진 위험 요인이라고 씁니다.
+- 근거등급: B
+- 출처: Hagan PG, Nienaber CA, Isselbacher EM, et al. (2000). The International Registry of Acute Aortic Dissection (IRAD): new insights into an old disease. JAMA, 283(7), 897-903. <https://doi.org/10.1001/jama.283.7.897> · Isselbacher EM, Preventza O, Hamilton Black J, et al. (2022). 2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease. Circulation, 146(24), e334-e482, Table 24(ADD-RS): "Marfan syndrome or other connective tissue disease" "Family history of aortic disease" "Ripping or tearing in quality" "Pulse deficit or systolic blood pressure differential"; "Uncontrolled hypertension is a known risk factor for aortic rupture and dissection". <https://doi.org/10.1161/CIR.0000000000001106>
+- 비고: 병원에서는 「찢어지듯 아프고 아픈 곳이 내려간다」고 먼저 말하세요. 의사가 박리를 떠올려 조영 CT를 찍는 데 도움이 됩니다. 심근경색에는 피가 굳지 않게 하는 항응고제와 혈전용해제를 흔히 씁니다. 원저자는 이런 약을 박리에 쓰면 출혈이 심해진다고 추론합니다. 그래서 의사가 박리부터 배제하게 해야 합니다. 두 팔의 혈압 차이가 크거나 한쪽 맥이 안 잡히는 것도 단서입니다. 혈압이 잘 관리되지 않는 사람은 위험이 높습니다. 마르판 증후군이 있는 사람도 위험이 높습니다. 가족 중 대동맥질환이 있던 사람도 위험이 높습니다. 직접 운전하지 말고 다음 날까지 참지 마세요.
+

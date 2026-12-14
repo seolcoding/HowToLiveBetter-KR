@@ -1,13 +1,15 @@
 # 제4절 한국 실정 적합성 검토
-11차 검토(38차 조사 반영 뒤 재검토) · 직전 판정: 10차(2026-10-22, pass, warn 0)
-검토일: 2026-10-25 · 검토 대상: book-kr/04-시간-낭비-줄이기.md (18항목)
+12차 검토(2026-12 원문 차분 재동기화 뒤 재검토) · 직전 판정: 11차(2026-10-25, kr-fit-review.r8.md, pass, warn 0)
+검토일: 2026-12-14 · 검토 대상: kr-harness/runs/R04a-04-styleB/7-refined.md (항목 18개)
 
 ## 검토 범위와 근거
 
-- 10차 리뷰 이후 바뀐 곳(`git diff`로 대조): 제7항 출처(Hadjichristidis 등 2014 추가), 제7항 비고, 절 끝 `## TODO 확인 필요`의 제7항 줄. 이 세 곳만 원문을 직접 열어 대조했다. 나머지 문장은 10차 판정을 따른다(「직전 리뷰에서 확인, 문장 변경 없음」).
-- 제7항 「쉽게」 칸과 「이득」 칸은 바뀌지 않았다. 「쉽게」 칸에 이득 칸에 없는 숫자가 새로 들어가지 않았다(숫자 없음).
-- 기계 검사 `kr-fit.mjs 04`: block 0 · warn 0.
-- 시작 해시와 종료 해시 모두 5c760c435ae2eb96a1710a9c7fe4a9b56431ab190b25a11b6e1b5ca2db4384e5.
+- 검토 대상은 오케스트레이터가 지정한 실행 산출물 `7-refined.md`다. `pipeline.mjs status 04`의 게이트 줄은 아직 `book-kr/04-시간-낭비-줄이기.md`를 가리킨다. 아래 sha256은 `7-refined.md`의 값이다. 조립 뒤 book-kr 본문 해시가 이 값과 다르면 게이트는 이 리뷰를 인정하지 않는다.
+- 바뀐 곳: 현재 book-kr 본문(배너 제외)과 `7-refined.md`를 `diff`로 대조했다. 바뀐 문장은 resync-2026-12.md의 분류표와 같다. 제8항 쉽게·출처·비고, 제9항 쉽게, 제13항 쉽게·비고 앵커, 제15항 쉽게, 제16항 쉽게, 제17항 쉽게, 제18항 쉽게·이득이 바뀌었다. 도입부에 `kr-doi-add` 주석 두 줄(10.1016/j.jesp.2013.10.009, 10.2196/resprot.2801)이 더해졌고 항목 사이 빈 줄이 늘었다. 그 밖의 문장은 글자까지 같다.
+- 원문 대조: `git diff fa92004 2e42ee1 -- book/04-不要浪费时间.md`(읽기 전용)로 바뀐 원문 문장을 확인했다. 한국어판의 바뀐 문장은 모두 원문 변화에 대응한다. 원문의 중국 수치(上网 5小时37分, 看电视 1小时40分, 交通 50分钟)는 옮기지 않았다. 한국어판은 기존대로 2024년 생활시간조사 수치를 쓴다.
+- 바뀐 문장에 한국 법·기관·전화번호·금액은 새로 들어오지 않았다. 원화 금액도 없다.
+- 기계 검사 `kr-fit.mjs kr-harness/runs/R04a-04-styleB/7-refined.md`: block 0 · warn 0.
+- 시작 해시와 종료 해시 모두 7a1f7f5da6176b9ad6d0eef97d2acd78beba616193a707e501e350df9b6cdac8.
 
 ## 항목별 판정
 
@@ -15,7 +17,7 @@
 - 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
 
 ### 4-2. 시작하기 전에 그만두는 조건을 적어 두세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음. 원문 이득 칸의 「结果是：」 삭제는 한국어판에 해당 표현이 없어 반영할 것이 없다.
 
 ### 4-3. 계속할지 말지는 앞으로 들어갈 몫과 돌아올 몫으로만 정하세요
 - 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
@@ -30,58 +32,80 @@
 - 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
 
 ### 4-7. 큰 일은 잘게 쪼개서 시간을 잡고 시작하세요
-- 판정: 적합.
-- 확인한 것(바뀐 문장):
-  - 서지: Crossref `https://api.crossref.org/works/10.1016/j.jesp.2013.10.009` → 제목 「Unpacking estimates of task duration: The role of typicality and temporality」, Journal of Experimental Social Psychology 51권 45-50쪽, 2014년 3월, 저자 Hadjichristidis·Summers·Thomas. 본문 출처와 같다. 랜딩 https://eprints.bournemouth.ac.uk/21338/ 은 HTTP 200.
-  - 사전인쇄본 https://eprints.bournemouth.ac.uk/21338/4/Unpacking_estimates_of_task_duration_(JESP_paper)_-pre-print_version.pdf 를 내려받아 텍스트로 대조했다.
-  - 「이 실험을 이어받은 연구」: Study 1 「We tested H1 using a modified version of Kruger and Evans's (2004) document formatting task」. 맞다.
-  - 「문서 서식을 바꾸는 데 걸릴 시간을 상상해 예상하게 했습니다」: 「its unformatted equivalent, that they had to imagine opened as an MS Word document. Their task was to estimate the time (minutes) it would take them to do all formatting changes」. 맞다.
-  - 숫자: Table 1(Study 1) 「Unpacked Short 51 6.24 (4.57) … Packed 50 8.48 (6.26) … Unpacked Long 51 12.73 (8.65)」. 본문의 8.48분(50명), 12.73분(51명), 6.24분(51명)과 모두 같다. 「그냥 물으면」은 packed 조건 「asked to estimate the time … to make the unformatted text look identical」과 맞다.
-  - 「통계로 뚜렷한 차이는 짧은 단계 조건과 나머지 두 조건 사이였습니다」: p.7 「Multiple comparisons (Bonferroni corrected) revealed significant differences between the unpacked-short and packed conditions (p = .019) and between the unpacked-short and unpacked-long conditions (p < .001).」 packed와 unpacked-long 사이는 유의로 보고되지 않았다. 본문 서술과 맞고, 12.73분 증가를 뚜렷한 효과로 단정하지 않는다.
-  - 「누구나 떠올릴 단계를 적어 준 실험에서는 예상이 달라지지 않았습니다」: 초록 「Unpacking typical early or late components leaves estimates unaffected (Study 3).」, Study 3 본문 「no significant difference between conditions (n.s.) … typical unpackings do not affect task duration estimates.」 Study 3은 데이트 준비 과제이고 본문도 같은 과제라고 하지 않으므로 맞다.
-  - 「이 연구는 실제 걸린 시간은 재지 않았습니다」: Study 1 절차는 추정만 받고 실제 서식 작업을 시키지 않는다. 맞다.
-  - 「Kruger와 Evans 원 논문의 백분율은 확인하지 못했습니다(TODO 확인 필요)」: 단정하지 않는 표시이고 절 끝 TODO 목록과 맞는다.
-- 참고(판정에 영향 없음): Study 1에서 적어 준 단계는 논문상 「atypical」(사람들이 스스로 잘 떠올리지 않는) 단계다. 본문은 Study 3의 「누구나 떠올릴 단계」와 대비만 하고 Study 1 쪽 성격은 적지 않았다. 다듬을 때 「잘 떠올리지 않는 단계 가운데 오래 걸리는 것」처럼 한 마디 붙일 수 있다.
-- 한국 제도·기관·번호와 무관한 심리학 근거라 한국 적합성 문제는 없다.
+- 판정: 적합 — 직전 리뷰(r8)에서 Hadjichristidis 등 2014 대조 완료, 문장 변경 없음. 도입부 주석의 오기는 아래 「도입부 주석」에 따로 적는다.
 
 ### 4-8. 남이 정한 마감이 없는 일에는 스스로 날짜를 정하세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합
+- 바뀐 문장: 쉽게 「실제 완료 시점은 남이 정한 마감을 거의 따라갔습니다. … 마감 없는 일은 이 방식을 본떠 스스로 날짜를 정할 수 있습니다. 정한 날짜는 지키세요.」, 출처에 Ariely·Wertenbroch 2002(철회)·철회 공지·Hyndman·Bisin 2026 추가, 비고 「스스로 정한 마감을 직접 시험한 실험이 하나 있었습니다. … 이 논문은 2026년에 학술지에서 철회됐습니다. 같은 해 나온 재현 실험에서는 마감을 어떻게 정해도 성과에 미친 영향이 작았습니다.」
+- 확인:
+  - 원문 「几乎跟着别人定的截止日期走」「可以照这个办法自己定一个」와 뜻이 같다. 원문이 완화한 정도(「정하세요」 → 「정할 수 있습니다」)를 그대로 옮겼다.
+  - Hyndman·Bisin(2026): 제목 「Replication of "Procrastination, Deadlines, and Performance: Self-Control by Precommitment"」, 저자 Kyle Hyndman·Alberto Bisin, Psychological Science 37권 8호, 2026-07-15 온라인 게재. 초록 「changes in the deadlines had a negligible effect on the three performance metrics and several survey metrics」. 출처 칸 인용문, 비고의 「영향이 작았습니다」와 맞다.
+  - Ariely·Wertenbroch(2002): sagepub 논문 페이지 제목이 「RETRACTED: Procrastination, Deadlines, and Performance: Self-Control by Precommitment」이고, 철회 공지 링크 DOI가 10.1177/09567976261488042다. 출처 칸의 13(3), 219–224와 철회 공지 DOI가 맞다.
+  - DOI 3개는 원문과 글자까지 같다.
+  - 한국 제도·기관과 무관한 심리학 근거라 한국 적합성 문제는 없다.
+- 미확인: 철회 공지 본문(sagepub, doi.org 모두 client_error)은 열지 못했다. 그래서 「2026년」 철회 연도는 공지 자체로 확인하지 못했다. 공지 DOI의 연도 표기와 재동기화 기록(37권 9호, 2026)으로 판단했다. 원문도 「2026 年已撤稿」로 같다. 독자에게 틀린 정보를 줄 위험이 낮아 판정에는 반영하지 않았다.
+- 근거: https://journals.sagepub.com/doi/10.1177/09567976261460772 , https://journals.sagepub.com/doi/abs/10.1111/1467-9280.00441
 
 ### 4-9. 미루기를 게으름이 아니라 불편함을 피하는 것으로 보세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합
+- 바뀐 문장: 쉽게 「미루기와 관계가 가장 강한 것은 일의 불편함과 해낼 자신감입니다. 눈앞의 유혹에 끌리는 정도와 자기통제도 관계가 강합니다. 신경성이나 자극추구 같은 성격은 관계가 약했습니다. … 자기를 다그쳐 버티는 데만 기대지 마세요.」
+- 확인: Steel(2007) 초록 「Strong and consistent predictors of procrastination were task aversiveness, task delay, self-efficacy, and impulsiveness, as well as conscientiousness and its facets of self-control…」, 「neuroticism, rebelliousness, and sensation seeking show only a weak connection」. 옛 문장의 과장(「성격과 관계가 약합니다」, 성실성도 성격 요인)이 사라졌다. 이득 칸과도 맞는다.
+- 참고(판정에 영향 없음): 원문은 네 요인(불쾌함·자기효능감·충동성·자기통제)을 「관계가 가장 강하다」로 묶는다. 한국어판은 앞의 둘만 「가장 강한」으로 두고 뒤의 둘은 「도 관계가 강합니다」로 나눴다. 초록에도 이런 순위는 없다. 다듬을 때 「일의 불편함, 해낼 자신감, 눈앞의 유혹에 끌리는 정도, 자기통제가 미루기와 관계가 가장 강합니다」처럼 한 줄로 묶을 수 있다. 한국 적합성 문제는 아니다.
+- 근거: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1037/0033-2909.133.1.65&format=json&resultType=core
 
 ### 4-10. 쓸 물건은 가까이 두고, 만지고 싶은 것은 멀리 두세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음. 제3절 제1항(알림 끄기) 앵커가 book-kr/03 제1항 「불필요한 알림을 끄고, …」와 맞는다.
 
 ### 4-11. 해내고 싶으면 돈을 걸어 보세요. 단, 걸 수 있는지부터 물으세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합 — 문장 변경 없음. 원문 비고에 더해진 「而不是先看哪种更有效」는 한국어판 「실제로 쓸 의향이 있는지부터 확인하세요」와 뜻이 같다. 제2절 제3항(금연은 약부터) 앵커가 book-kr/02 제3항 「금연은 의지로만 버티지 말고 약부터 받으세요…」와 맞는다.
 
 ### 4-12. 새 습관은 개월로 세세요. 「21일」은 버리세요
 - 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
 
 ### 4-13. 미루기가 삶을 무너뜨리면 무작위시험 근거가 있는 자조 교재를 쓰세요. 상담사를 꼭 찾을 필요는 없습니다
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합
+- 바뀐 문장: 쉽게 「미루기가 괴로울 정도로 심해도 나아질 수 있습니다.」, 비고 「제3절 제18항(움직이기·빛 많이 보기·제때 자기·누군가에게 말하기)」.
+- 확인: 원문 「是能改善的」와 맞는다. 옛 「치료 대상이 됩니다」가 시사하던 진단·치료 전제가 사라졌다. 한국 독자에게 의료기관 진료를 전제로 읽힐 여지도 줄었다. 앵커는 book-kr/03 제18항 제목 「기분이 가라앉을 때 먼저 할 일: 움직이기, 빛 많이 보기, 제때 자기, 누군가에게 말하기, 109에 전화하기」와 kr-harness/chapters/03/3-draft.md 제18항과 모두 맞다. 자살예방상담전화 109는 kr-fit-rules.json의 통합 규칙(1393→109)과 맞다. 보건복지부 보도자료 출처는 직전 리뷰에서 확인했고 바뀌지 않았다.
+- 비용 칸 「자조서 한 권 값」은 원문의 위안 금액(「几十元」)을 원화로 옮기지 않고 금액을 단정하지 않는다. 문제없다(문장 변경 없음).
 
 ### 4-14. 제 시급을 기준으로 어느 집안일을 맡길지 정하세요
 - 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
 
 ### 4-15. 짧은 영상과 목적 없는 스크롤에 상한을 두세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합
+- 바뀐 문장: 쉽게 「2024년 한국인(10세 이상)의 하루 평균 미디어 이용은 2시간 43분입니다.」
+- 확인: 통계청(국가데이터처) 「2024년 생활시간조사 결과」, 게시 2025-07-28, 조사 연도 2024. 요약 「여가시간은 5시간 8분, 그 중 미디어 이용이 2시간 43분」. 붙인 연도가 조사 연도와 맞다(공표 연도 2025와 헷갈리지 않았다). 같은 항목 이득 칸 「2024년 생활시간조사는 …」과도 맞다. 원문의 중국 인터넷 시간 수치는 옮기지 않았다. 나머지 수치와 제3절 제20항(또래 소식 앱에 제한 걸기) 앵커는 직전 리뷰에서 확인했고 바뀌지 않았다. r7의 warn(조사 대상 표기)은 이미 반영되어 있다.
+- 근거: https://www.mods.go.kr/board.es?mid=a10301010000&bid=220&act=view&list_no=437764
 
 ### 4-16. TV와 실시간 뉴스는 끊고, 필요한 정보는 정해 놓고 모아 보세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합
+- 바뀐 문장: 쉽게 「2024년 조사에서 한국인(10세 이상)은 평일에 실시간 방송을 하루 1시간 30분 봤습니다.」
+- 확인: 같은 2024년 생활시간조사다(위 게시물, 조사 연도 2024). 평일 1시간 30분은 r1·r2에서 보도자료 표(「실시간 방송 평일 평균 1:34→1:30」)와 대조했다. 이번에는 게시물 요약 화면만 열려 그 표는 다시 보지 못했다. 숫자는 바뀌지 않았고, 이번 변경은 연도 표기뿐이다. 원문은 중국 2018년 수치(1시간 40분)이고, 한국어판은 이를 옮기지 않고 한국 2024년 수치를 쓴다. 미국 ATUS 수치는 미국 수치라고 밝혀져 있다.
+- 근거: https://www.mods.go.kr/board.es?mid=a10301010000&bid=220&act=view&list_no=437764 (조사 연도 확인), 표 수치는 kr-fit-review.r1.md·r2.md 기록.
 
 ### 4-17. 자주 쓰는 프로그램의 단축키와 자동화에 한 번 투자하세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합 — 바뀐 문장 「Word에 익숙한 사람도 대부분 도구 모음 아이콘을 누릅니다.」는 원문 「用惯了」, 이득 칸 「숙련된 Word 사용자 251명」과 맞다. 한국 적합성 문제 없음.
 
 ### 4-18. 집을 고를 때는 출퇴근 시간부터 보세요. 편도 통근을 줄이세요
-- 판정: 적합 — 직전 리뷰에서 확인, 문장 변경 없음.
+- 판정: 적합
+- 바뀐 문장: 쉽게 「독일 추적 자료에서는 출퇴근이 길수록 스스로 느끼는 삶의 질이 낮았습니다. … 이 리뷰에서 출퇴근 시간과 삶의 만족도는 일관된 관계를 보이지 않았습니다.」, 이득 「다만 같은 리뷰에서 출퇴근 시간과 전반적 삶의 만족도는 일관된 관계를 보이지 않았습니다.」
+- 확인: Chatterjee 등(2020) 초록 「Satisfaction decreases with duration of commute, regardless of mode used」, 「a consistent link between commuting and life satisfaction overall has not been established」. 이득 칸의 「교통수단과는 무관했습니다」와 새 단서 문장 모두 맞다. 독일 결과의 범위를 밝혀 한국 독자가 한국 자료로 오해할 여지가 줄었다. 한국 수치(1시간 32분, 1시간 46분, 89.4%·1시간 43분, 서울·경기·인천 출퇴근)는 바뀌지 않았고 r7에서 KOSIS·보도자료와 대조했다. 원문의 중국 교통 시간은 옮기지 않았다. r7 warn(출근·퇴근 합계 표기)도 반영되어 있다.
+- 참고(판정에 영향 없음): 비고 첫머리 「논쟁 있음. 다만 Chatterjee 등의 리뷰에서 전반적 삶의 만족도는 달랐습니다.」는 이제 쉽게·이득 칸에 같은 단서가 있어 겹친다. 비고만 보면 「다만」 앞에 대비할 문장도 없다. 다듬을 때 「논쟁 있음. 사람들은 대체로 …」로 줄일 수 있다(문장 변경 없음, 직전 리뷰부터 있던 표현).
+- 근거: https://ideas.repec.org/a/taf/transr/v40y2020i1p5-34.html
+
+### 도입부 주석
+- 판정: 수정 권장(warn)
+- 문제: 「<!-- kr-doi-add: 10.1016/j.jesp.2013.10.009 — 제7항, Kruger·Evans 2004 계획 오류 실험(공개 한국어판부터 있던 보강 근거) -->」 → 이 DOI는 Kruger·Evans(2004)가 아니다. Hadjichristidis·Summers·Thomas(2014), JESP 51권 45–50쪽이다(r8에서 Crossref로 확인, 본문 제7항 출처 칸도 같다). Kruger·Evans(2004)의 DOI는 10.1016/j.jesp.2003.11.001이고, 원문에 있어 kr-doi-add 대상이 아니다. 전자책에서 주석은 지워지므로 독자에게 틀린 정보를 주지는 않는다. 다만 S5 검증 기록과 다음 작업자가 근거를 잘못 이해하게 된다.
+- 수정안: 「<!-- kr-doi-add: 10.1016/j.jesp.2013.10.009 — 제7항, Kruger·Evans 2004를 이어받은 Hadjichristidis 등 2014 재현 연구(공개 한국어판부터 있던 보강 근거) -->」
+- 근거: kr-fit-review.r8.md 제7항 기록(https://api.crossref.org/works/10.1016/j.jesp.2013.10.009 → 「Unpacking estimates of task duration: The role of typicality and temporality」), 대상 파일 72행 출처 칸.
+- 나머지 두 주석(10.2196/resprot.2801 제13항 시험 계획서, 10.2196/53133 제13항 한국 대학생 앱 무작위시험)은 출처 칸 서지와 맞고 모두 첫 `### ` 앞에 한 줄씩 있다.
 
 ### 절 끝 TODO 목록
-- 판정: 적합 — 제7항 한 줄(Kruger·Evans 실험별 증가 폭, 공개 사본 미발견, 재현 연구로 대신 채움)이 본문 비고의 인라인 TODO와 맞고, 배너 「TODO 1건」과도 맞는다.
+- 판정: 적합 — 제7항 한 줄(Kruger·Evans 실험별 증가 폭)이 본문 비고의 「확인하지 못했습니다(TODO 확인 필요)」와 맞는다. 이번 재동기화로 더해진 TODO는 없다.
 
 ## 요약
-- block 0건, warn 0건, 삭제 권고 0건.
-- 미확인으로 남긴 판정: 제7항 Kruger·Evans(2004) 원 논문의 실험별 증가 폭 — 본문은 「확인하지 못했습니다(TODO 확인 필요)」로 단정하지 않으며 절 끝 TODO 목록에 올라 있다.
-- 종료 해시는 시작 해시와 같다.
-KR-FIT: pass blockers=0 sha256=5c760c435ae2eb96a1710a9c7fe4a9b56431ab190b25a11b6e1b5ca2db4384e5
+- block 0건, warn 1건(도입부 kr-doi-add 주석이 10.1016/j.jesp.2013.10.009를 Kruger·Evans 2004로 잘못 적음), 삭제 권고 0건.
+- 바뀐 항목(제8·9·13·15·16·17·18항)에 한국에 없는 제도·기관·번호, 원문 중국 수치의 직역, 위안 환산 금액은 없다. 다른 절 참조 앵커(제3절 제1·18·20항, 제2절 제3항)는 현행 book-kr 제목과 맞다.
+- 미확인: 제8항 철회 공지(10.1177/09567976261488042) 본문은 열지 못했다(sagepub·doi.org 모두 client_error). 철회 사실과 공지 DOI는 원 논문 페이지의 「RETRACTED」 표시와 링크로 확인했다. 제16항 평일 1시간 30분은 이번에 표를 다시 열지 못해 r1·r2 대조 기록에 기댔다(숫자 변경 없음). 제7항 Kruger·Evans 원 논문 수치는 기존 TODO 그대로다.
+- 이 리뷰의 해시는 `7-refined.md`의 값이다. book-kr로 조립한 뒤 본문 해시가 달라지면 재검토가 필요하다.
+KR-FIT: pass blockers=0 sha256=7a1f7f5da6176b9ad6d0eef97d2acd78beba616193a707e501e350df9b6cdac8

@@ -1,0 +1,8 @@
+### 8. 남이 정한 마감이 없는 일에는 스스로 날짜를 정하세요
+<!-- 成本标签: 钱=0 时间=少 毅力=些 收益=大 口径=时间 -->
+- 비용: 돈이 안 듭니다. 날짜를 정했으면 지키세요. 정한 날짜를 대수롭지 않게 여기면 마감이 없는 셈입니다.
+- 쉽게: 남이 정한 마감이 있으면 80.6%가 그 전에 끝냈습니다. 자기가 예상한 시간 안에 끝낸 사람은 38.7%뿐입니다. 실제 완료 시점은 남이 정한 마감을 거의 따라갔습니다. 자기 예상과의 관계는 약합니다. 마감 없는 일은 이 방식을 본떠 스스로 날짜를 정할 수 있습니다. 정한 날짜는 지키세요.
+- 이득: 남이 마감을 정해 준 학생은 80.6%가 마감 안에 끝냈습니다. 자기 예상 시간 안에 끝낸 비율은 38.7%뿐입니다. 완료 시점은 마감과 강한 관계를 보였습니다. 상관계수 r = 0.82입니다. 1에 가까울수록 완료 시점과 마감의 관계가 강합니다. 자기 예상과의 관계는 약했습니다.
+- 근거등급: B
+- 출처: Buehler, R., Griffin, D., & Ross, M. (1994). Exploring the "planning fallacy": Why people underestimate their task completion times. Journal of Personality and Social Psychology, 67(3), 366–381. <https://doi.org/10.1037/0022-3514.67.3.366>；Ariely, D., & Wertenbroch, K. (2002). Procrastination, deadlines, and performance: Self-control by precommitment. Psychological Science, 13(3), 219–224. <https://doi.org/10.1111/1467-9280.00441> (2026년 철회. 철회 공지: Retraction: Procrastination, Deadlines, and Performance: Self-Control by Precommitment. Psychological Science. <https://doi.org/10.1177/09567976261488042>)；Hyndman, K., & Bisin, A. (2026). Replication of "Procrastination, Deadlines, and Performance: Self-Control by Precommitment". Psychological Science. 「changes in the deadlines had a negligible effect on the three performance metrics and several survey metrics used in the original study」. <https://doi.org/10.1177/09567976261460772>
+- 비고: 스스로 정한 날짜를 남에게 알리면 외부 마감에 가까워집니다. 연구에서 검증한 효과는 남이 정한 마감의 효과입니다. 타임박스나 뽀모도로는 스스로 마감을 정하는 방식입니다. 이 방식은 연구 결과에서 미루어 본뜬 것입니다. 스스로 정한 마감을 직접 시험한 실험이 하나 있었습니다. Ariely와 Wertenbroch의 2002년 논문입니다. 이 논문은 2026년에 학술지에서 철회됐습니다. 같은 해 나온 재현 실험에서는 마감을 어떻게 정해도 성과에 미친 영향이 작았습니다.
