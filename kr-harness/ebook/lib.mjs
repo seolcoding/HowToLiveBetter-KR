@@ -11,6 +11,7 @@ import { resolve, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawnSync } from 'node:child_process';
 import { Marked, Tokenizer } from 'marked';
+import { parseChapter, paragraphs, readerTodo } from './entry.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const HERE = dirname(fileURLToPath(import.meta.url));
@@ -69,6 +70,9 @@ export function cleanChapter(md) {
     .replace(/\n{3,}/g, '\n\n')
     .trim()) + '\n';
 }
+
+// 비용태그 주석만 남기고 cleanChapter와 같이 다듬는다(entry.mjs가 태그를 읽는다).
+const cleanKeepTags = md => cleanChapter(md.replace(/<!--\s*成本标签:([^>]*?)-->/g, '\u0001$1\u0002')).replace(/\u0001([^\u0002]*)\u0002/g, '<!-- 成本标签:$1-->');
 
 // TODO 집계. 표시는 본문에 그대로 남긴다.
 //   marks: 「TODO」 표시 개수(본문 + 「## TODO 확인 필요」 절), listed: 「## TODO 확인 필요」 절의 목록 항목 수
@@ -132,6 +136,7 @@ export function readKrBook({ gate = true } = {}) {
       if (!file) throw new Error(`book-kr/README.md 표에서 제${num}절이 ✅인데 book-kr/${pad2(num)}-*.md 파일이 없습니다`);
       const raw = read(ch.src);
       ch.md = cleanChapter(raw);
+      ch.parsed = parseChapter(cleanKeepTags(raw));
       ch.todos = countTodos(ch.md);
       const h1 = ch.md.match(/^# (.+)$/m);
       if (!h1) throw new Error(`${ch.src}에 1단계 제목(# …)이 없습니다`);
@@ -158,7 +163,9 @@ export function readKrBook({ gate = true } = {}) {
     chapters: { now: ready.length, total: chapters.length, pct: pct(ready.length, chapters.length) },
     entries: { now: entryCount, total: origTotal, pct: pct(entryCount, origTotal) },
   };
-  return { title, chapters, ready, pending, todo, entryCount, origTotal, progress, gateLine, stamp: buildStamp(), commit: gitCommit() };
+  // 「**원작 기준**: …」 줄: 절마다 원작의 어느 날짜 판을 따랐는지. 판권에 그대로 싣는다.
+  const basis = readme.match(/^\*\*원작 기준\*\*\s*[:：]\s*(.+?)\.?\s*$/m)?.[1] ?? '';
+  return { title, basis, chapters, ready, pending, todo, entryCount, origTotal, progress, gateLine, stamp: buildStamp(), commit: gitCommit() };
 }
 
 // 저장소 안 파일의 GitHub 주소(중국어 원문 ../book/… 포함). 한국어판 저장소의 main을 가리킨다.
@@ -254,66 +261,81 @@ export function linkRefsMd(md, book, fmt) {
   }).join('\n');
 }
 
-// 항목 필드 라벨. 렌더링에서 라벨을 굵게, 「쉽게」는 눈에 띄게 꾸민다.
-export const FIELDS = { 비용: 'cost', 쉽게: 'plain', 이득: 'gain', 근거등급: 'grade', 출처: 'src', 비고: 'note' };
+// 맨 URL을 그대로 늘어놓으면 출처를 읽을 수 없다. 보이는 글자는 「doi:…」나 사이트 이름으로 줄이고, 주소는 링크에 둔다.
+export function urlLabel(url) {
+  const doi = url.match(/^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/i);
+  if (doi) { try { return `doi:${decodeURIComponent(doi[1])}`; } catch { return `doi:${doi[1]}`; } }
+  const host = url.match(/^https?:\/\/(?:www\.)?([^/?#]+)/i)?.[1] ?? url;
+  const law = host === 'law.go.kr' && url.match(/law\.go\.kr\/(?:법령|행정규칙|자치법규|판례)\/([^?#]+)/)?.[1];
+  return law ? `law.go.kr/${law}` : host;
+}
 
-// 절 하나를 HTML(또는 XHTML)로. 제목마다 id를 붙이고 목록을 돌려준다.
-//   prefix: 한 파일에 여러 절이 들어가는 출력물(오프라인 HTML)에서 id 충돌을 막는 접두어
-//   ### N. … → `${prefix}eN`, ## TODO … → `${prefix}todo`, 그 밖 → `${prefix}sK`, # … → `${prefix}top`
-export function renderChapter(ch, book, { prefix = '', xhtml = false, chapterHref, contentsHref, h1Html } = {}) {
-  const headings = [];
-  const used = new Set();
-  let seq = 0;
-  const uniq = id => { let u = id, k = 2; while (used.has(u)) u = `${id}-${k++}`; used.add(u); return u; };
+// 같은 절의 항목 참조 「제M항(앵커어)」. 바로 앞이 「제K조」「제K절」이면 법령 조항이거나 다른 절 참조다.
+const SELF_RE = /(?<!제\s?\d{1,4}\s?[조절](?:의\s?\d+)?\s?)제(\d{1,3})항\(([^()\n]+)\)/g;
+export const linkSelfRefs = (text, ch, fmt) => text.replace(SELF_RE, (raw, n) => ch.entryNums.has(Number(n)) ? fmt(raw, Number(n)) : raw);
+// 도입부의 주제별 묶음 「안전띠(제1항)」. 앞의 낱말까지 링크로 만들지 않고 「제1항」만 건다.
+const INTRO_RE = /\((제\d{1,3}(?:[·,~]\s?\d{1,3})*항(?:,\s?제\d{1,3}(?:[·,~]\s?\d{1,3})*항)*)\)/g;
+export const linkIntroRefs = (text, ch, fmt) => text.replace(INTRO_RE, (all, list) => `(${list.replace(/제(\d{1,3})(?:[·,~]\s?\d{1,3})*항/g, (raw, n) => ch.entryNums.has(Number(n)) ? fmt(raw, Number(n)) : raw)})`);
+
+// 절 하나를 { headings, intro, entries, sources, todo } HTML 조각으로 만든다. 쪽 모양은 html.mjs·epub.mjs가 조립한다.
+//   prefix: 한 파일에 여러 절이 들어가는 출력물에서 id 충돌을 막는 접두어. 항목 앵커는 `${prefix}eN`(공개된 주소라 바꾸지 않는다).
+export function renderChapter(ch, book, { prefix = '', xhtml = false, chapterHref, contentsHref } = {}) {
   const marked = new Marked({ gfm: true });
   marked.use({
     tokenizer: safeUrlTokenizer,
     renderer: {
-      heading({ tokens, depth }) {
-        const html = this.parser.parseInline(tokens);
-        const text = unesc(plain(html)).trim();
-        const n = depth === 3 ? text.match(/^(\d+)\./)?.[1] : null;
-        const base = depth === 1 ? 'top' : n ? `e${n}` : depth === 2 && /^TODO/.test(text) ? 'todo' : `s${++seq}`;
-        const id = uniq(prefix + base);
-        headings.push({ id, depth, text, n: n ? Number(n) : null });
-        if (depth === 1 && h1Html) return h1Html(id, html);
-        return `<h${depth} id="${id}">${html}</h${depth}>\n`;
-      },
-      link({ href, title, tokens }) {
-        const text = this.parser.parseInline(tokens);
+      link({ href, title, tokens, text: rawText }) {
         const to = rewriteHref(href, ch.src, book, { chapterHref, contentsHref });
+        const bare = /^https?:\/\//.test(rawText ?? '');
+        const text = bare ? esc(urlLabel(rawText)) : this.parser.parseInline(tokens);
         if (to == null) return text;
         const t = title ? ` title="${esc(title)}"` : '';
-        return `<a href="${esc(asciiHref(to))}"${t}>${text}</a>`;
+        return `<a${/^https?:/.test(to) ? ' class="ext"' : ''} href="${esc(asciiHref(to))}"${t}>${text}</a>`;
       },
       image: ({ text }) => esc(text ?? ''),
       html: () => '',
     },
   });
-  let html = marked.parse(ch.md);
-  // 다른 절 참조 → 공개 절은 링크, 공개 예정 절은 흐린 표시. 미공개 절로 가던 [링크]는 위 link()에서 글자만 남았으므로 여기서 같이 바뀐다.
-  html = linkRefsHtml(html, book, chapterHref);
-  // 항목 필드: <li>비용: … → <li class="f-cost"><strong class="label">비용</strong>: …
-  html = html.replace(/<li>(비용|쉽게|이득|근거등급|출처|비고):/g, (_, k) => `<li class="f-${FIELDS[k]}"><strong class="label">${k}</strong>:`);
-  if (xhtml) html = toXhtml(html);
-  return { html, headings };
+  const fin = html => {
+    let out = linkRefsHtml(html, book, chapterHref);
+    // 태그 밖, 링크 밖 글자에서만 같은 절 참조를 건다.
+    let inA = 0;
+    out = out.split(/(<[^>]*>)/).map((part, i) => {
+      if (i % 2) { if (/^<a\b/.test(part)) inA++; else if (/^<\/a/.test(part)) inA--; return part; }
+      if (inA) return part;
+      const fmt = (raw, n) => `<a class="ref" href="${esc(chapterHref(ch, `e${n}`))}">${raw}</a>`;
+      return linkSelfRefs(part, ch, fmt);
+    }).join('');
+    return xhtml ? toXhtml(out) : out;
+  };
+  const inline = md => fin(marked.parseInline(readerTodo(md)));
+  const paras = (md, opt) => paragraphs(md, opt).map(p => `<p>${inline(p)}</p>`).join('\n');
+  const block = md => fin(marked.parse(readerTodo(md)));
+
+  const headings = [{ id: `${prefix}top`, depth: 1, text: ch.heading, n: null }];
+  const entries = ch.parsed.entries.map(e => {
+    const id = `${prefix}e${e.n}`;
+    const title = inline(e.title);
+    headings.push({ id, depth: 3, text: `${e.n}. ${unesc(plain(title))}`, n: e.n });
+    return {
+      ...e, id, titleHtml: title, titleText: unesc(plain(title)),
+      leadHtml: paras(e.lead), costHtml: paras(e.cost), gainHtml: paras(e.gain), noteHtml: paras(e.note),
+      sourcesHtml: e.sources.map(inline),
+    };
+  });
+  const introMd = ch.parsed.head.replace(/^# .+$/m, '').trim();
+  const intro = linkIntroRefsHtml(block(introMd), ch, n => chapterHref(ch, `e${n}`));
+  const todo = ch.parsed.todo ? block(ch.parsed.todo) : '';
+  if (todo) headings.push({ id: `${prefix}todo`, depth: 2, text: '아직 확인하지 못한 것', n: null });
+  return { headings, intro, entries, todo };
 }
+const linkIntroRefsHtml = (html, ch, hrefOf) => linkIntroRefs(html, ch, (raw, n) => `<a class="ref" href="${esc(hrefOf(n))}">${raw}</a>`);
 
 export function toXhtml(body) {
   return body
     .replace(/<(br|hr)>/g, '<$1/>')
     .replace(/<(img|input)\b([^>]*?)\s*\/?>/g, '<$1$2/>')
     .replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
-}
-
-// 검색 색인: 항목 제목 하나당 한 줄. href는 출력물별로 만든다.
-export function searchIndex(book, hrefOf) {
-  const out = [];
-  for (const ch of book.ready) {
-    const { headings } = ch.rendered;
-    for (const h of headings.filter(h => h.depth === 3)) out.push({ c: ch.num, ct: ch.title, t: h.text, h: hrefOf(ch, h.id) });
-  }
-  return out;
 }
 
 // 빌드 로그 요약.
@@ -324,20 +346,6 @@ export function logSummary(label, book, extra = '') {
   console.log(`[${label}] 공개 ${pc.now}/${pc.total}절(${book.ready.map(c => c.num).join(', ')}), 항목 ${pe.now}/${pe.total}개(${pe.pct}%), 공개 예정 ${book.pending.length}절${extra}`);
   console.log(`[${label}] 다른 절 참조: 링크 ${refStats.link}곳, 공개 예정 표시 ${refStats.pending}곳`);
   console.log(`[${label}] TODO 집계: 「TODO」 표시 ${t.marks}개(항목 본문 ${t.body}, 「TODO 확인 필요」 절 ${t.inList}), 「TODO 확인 필요」 목록 ${t.listed}건 — 절별 표시 ${book.ready.map(c => `${c.num}절 ${c.todos.marks}`).join(', ')}`);
-}
-
-// 머리말 문단들(HTML 출력물 공용). 각 출력물이 자기 링크로 감싸 쓴다.
-export function frontFacts(book) {
-  const { chapters: pc, entries: pe } = book.progress;
-  return {
-    progress: `${pc.total}절 중 ${pc.now}절 공개(${pc.pct}%), 원문 ${pe.total}항목 중 ${pe.now}항목 공개(${pe.pct}%)`,
-    chapterLine: `공개한 절: ${pc.now}/${pc.total}절(${pc.pct}%)`,
-    entryLine: `공개한 항목: ${pe.now}/${pe.total}항목(${pe.pct}%)`,
-    pendingLine: book.pending.length ? `공개 예정 ${book.pending.length}절: ${book.pending.map(c => c.num).join(', ')}` : '',
-    stamp: `${book.stamp} (한국 시간)${book.commit ? ` · 커밋 ${book.commit.slice(0, 7)}` : ''}`,
-    localized: '중국의 법·제도·전화번호는 한국 것으로 바꿨습니다. 의학 근거(논문 DOI, 위험비 같은 수치)는 원문 그대로 옮겼습니다. 아직 확인하지 못한 부분은 본문에 「TODO 확인 필요」로 표시해 두었습니다.',
-    license: `본문은 원본과 같은 ${LICENSE} 조건을 따릅니다. 출처(《${UPSTREAM_TITLE}》과 원본 저장소)를 밝히고 고친 부분을 고쳤다고 적으면 자유롭게 옮겨 실을 수 있습니다.`,
-  };
 }
 
 export const readAsset = name => readFileSync(resolve(HERE, name), 'utf8').replace(/\r\n?/g, '\n');

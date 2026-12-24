@@ -5,21 +5,24 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import {
-  DIST, ROOT, HERE, REPO, SITE, UPSTREAM, UPSTREAM_TITLE, DOWNLOADS, NOTICE, BASENAME,
-  esc, readKrBook, renderChapter, toXhtml, logSummary, frontFacts, fileSize, kb,
+  DIST, ROOT, HERE, REPO, SITE, UPSTREAM, NOTICE, BASENAME,
+  esc, readKrBook, renderChapter, toXhtml, logSummary, fileSize, kb,
 } from './lib.mjs';
+import { markersHtml, field, LABEL } from './entry.mjs';
+import { mdHtml, shortTitle } from './html.mjs';
+import { SUBTITLE, preface, guide, glossary, colophon } from './front.mjs';
 
 const OUT = resolve(ROOT, process.argv[2] ?? resolve(DIST, `${BASENAME}.epub`));
 const BOOK_ID = 'urn:uuid:3f6b2c1e-8d4a-4c7e-9a52-6e1b0d7c4f28'; // 한국어판 고정 식별자(원본 EPUB과 다름)
 const NOW = new Date();
 const book = readKrBook();
-const f = frontFacts(book);
 
 const fileOf = ch => `${ch.id}.xhtml`;
+const srcFileOf = ch => `${ch.id}-src.xhtml`;
 const chapterHref = (ch, hash) => `${fileOf(ch)}${hash ? '#' + hash : ''}`;
 for (const ch of book.ready) ch.rendered = renderChapter(ch, book, { xhtml: true, chapterHref, contentsHref: 'contents.xhtml' });
 
-function wrap(title, body, type = 'chapter') {
+function wrap(title, body, type = 'chapter', cls = '') {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="ko" lang="ko">
@@ -28,71 +31,106 @@ function wrap(title, body, type = 'chapter') {
 <title>${esc(title)}</title>
 <link rel="stylesheet" type="text/css" href="style.css"/>
 </head>
-<body>
+<body${cls ? ` class="${cls}"` : ''}>
 ${type ? `<section epub:type="${type}">\n${body}</section>` : body}
 </body>
 </html>
 `;
 }
-
+const x = html => toXhtml(html);
 const a = (href, text = href) => `<a href="${esc(href)}">${esc(text)}</a>`;
+const name = shortTitle(book);
 
-// ---------- 쪽 ----------
-const titlePage = wrap(book.title, `<div class="cover">
-<h1>${esc(book.title)}</h1>
-<p>《${esc(UPSTREAM_TITLE)}》 비공식 한국어 현지화판</p>
-<p>${esc(f.progress)}</p>
-<p>${esc(f.stamp)}</p>
+// ---------- 앞붙이 ----------
+const coverPage = wrap('표지', `<div class="cover"><img src="cover.jpg" alt="${esc(`${name}. ${SUBTITLE}`)}"/></div>\n`, null, 'cover-page');
+const titlePage = wrap(book.title, `<div class="titlepage">
+<p class="orig">高性价比人生指南 한국어판</p>
+<h1>${esc(name)}</h1>
+<p class="sub">${SUBTITLE}</p>
+<p class="by">eternity4719 지음<br/>HowToLiveBetter-KR 기여자 엮음</p>
 </div>
 `, 'titlepage');
-
-const frontPage = wrap('머리말', toXhtml(`<h1 id="front">머리말</h1>
-<p><strong>비공식 현지화판입니다.</strong> ${esc(NOTICE)}</p>
-<p>${esc(f.localized)}</p>
-<ul class="progress-lines">
-<li>${esc(f.chapterLine)}</li>
-<li>${esc(f.entryLine)}</li>
-${f.pendingLine ? `<li>${esc(f.pendingLine)}. 본문에서 이 절들을 가리키는 곳에는 「공개 예정」이라고 표시해 두었습니다.</li>\n` : ''}</ul>
-<ul>
-<li>웹에서 읽기: ${a(SITE)}</li>
-<li>내려받기: EPUB ${a(DOWNLOADS.epub)} · PDF ${a(DOWNLOADS.pdf)} · HTML ${a(DOWNLOADS.html)}</li>
-<li>원본 저장소: ${a(UPSTREAM)}</li>
-<li>한국어판 저장소: ${a(REPO)}</li>
-<li>만든 시각: ${esc(f.stamp)}</li>
-</ul>
-<p>${esc(f.license)}</p>
-`), 'preface');
-
-// 차례 쪽: 공개 절을 절 번호 순으로 위에, 공개 예정 절은 맨 아래 한 덩어리로. EPUB 읽기 프로그램은 접기(details)를
-// 제대로 못 그리는 경우가 많아 접지 않고 한 문단으로 줄인다.
+const prefacePage = wrap('책을 펴며', `<h1>책을 펴며</h1>\n${x(mdHtml(preface(book)))}`, 'preface');
+const g = guide(book);
+const guidePage = wrap('읽는 법', x(`<h1>읽는 법</h1>
+<h2>항목의 짜임</h2>
+${mdHtml(g.parts)}
+<h2>근거 등급</h2>
+${mdHtml(g.grade)}
+<h2>가성비</h2>
+${mdHtml(g.value)}
+<h2>숫자 읽는 법</h2>
+<div class="glossary">${mdHtml(glossary)}</div>
+<h2>먼저 확인할 것</h2>
+${mdHtml(g.caution)}
+`), 'introduction');
 const contentsPage = wrap('차례', `<h1 id="contents">차례</h1>
-<p>${esc(f.progress)}.</p>
 <ol class="contents">
-${book.ready.map(c => `<li value="${c.num}">${a(fileOf(c), c.title)} <span class="count">(항목 ${c.entries.length}개)</span></li>`).join('\n')}
+${book.ready.map(c => `<li><a href="${fileOf(c)}"><span class="n">${c.num}</span> ${esc(c.title)}</a></li>`).join('\n')}
 </ol>
-${book.pending.length ? `<section class="pending" id="pending">
-<h2>공개 예정 ${book.pending.length}절</h2>
-<p>현지화와 검증이 끝나면 다음 판에 들어갑니다.</p>
-<p class="pending-list">${book.pending.map(c => `${c.num}. ${esc(c.title)}`).join(' · ')}</p>
-</section>
-` : ''}`, 'toc');
+<ul class="contents-back">
+<li>${a('sources.xhtml', '출처')}</li>
+<li>${a('colophon.xhtml', '판권')}</li>
+</ul>
+`, 'toc');
 
+// ---------- 본문 ----------
+// 출처는 책 뒤에 모은다. 항목 끝 「출처 N」이 그 자리로 가고, 거기서 다시 돌아온다.
+const entryHtml = (ch, e) => `<section class="entry" id="${e.id}">
+<h2><span class="no">${e.n}</span> ${e.titleHtml}</h2>
+${markersHtml(e)}
+<div class="lead">${e.leadHtml}</div>
+${field('cost', LABEL.비용, e.costHtml).replace(/h4>/g, 'h3>')}${field('gain', LABEL.이득, e.gainHtml).replace(/h4>/g, 'h3>')}${field('note', LABEL.비고, e.noteHtml).replace(/h4>/g, 'h3>')}<p class="to-src"><a epub:type="noteref" href="${srcFileOf(ch)}#s${e.n}">출처 ${e.sources.length}</a></p>
+</section>
+`;
 const chapterPages = book.ready.map(ch => ({
   file: fileOf(ch), id: ch.id, title: `${ch.num}. ${ch.title}`,
-  xhtml: wrap(`${ch.num}. ${ch.title}`, `${ch.rendered.html}<p class="orig">중국어 원문: ${a(ch.original)}</p>\n`),
+  xhtml: wrap(`${ch.num}. ${ch.title}`, `<header class="ch-head" id="top">
+<p class="ch-no">${ch.num}</p>
+<h1>${esc(ch.title)}</h1>
+</header>
+<div class="ch-intro">${ch.rendered.intro}</div>
+${ch.rendered.entries.map(e => entryHtml(ch, e)).join('')}${ch.rendered.todo ? `<section class="unsure" id="todo">
+<h2>아직 확인하지 못한 것</h2>
+${ch.rendered.todo}</section>
+` : ''}`),
   headings: ch.rendered.headings,
 }));
 
+// ---------- 뒤붙이 ----------
+const sourcesIndex = wrap('출처', `<h1>출처</h1>
+<p>절과 항목 번호 순서대로 실었습니다. 번호를 누르면 본문으로 돌아갑니다. 법령은 국가법령정보센터, 논문은 DOI 주소로 연결됩니다.</p>
+<ol class="contents">
+${book.ready.map(c => `<li><a href="${srcFileOf(c)}"><span class="n">${c.num}</span> ${esc(c.title)}</a></li>`).join('\n')}
+</ol>
+`, 'bibliography');
+const sourcePages = book.ready.map(ch => ({
+  file: srcFileOf(ch), id: `${ch.id}-src`,
+  xhtml: wrap(`${ch.num}절 출처`, `<h2>${ch.num}. ${esc(ch.title)}</h2>
+${ch.rendered.entries.map(e => `<div class="src" id="s${e.n}">
+<p class="src-no"><a href="${fileOf(ch)}#${e.id}">${e.n}</a></p>
+<ul>
+${e.sourcesHtml.map(s => `<li>${s}</li>`).join('\n')}
+${e.checked.length ? `<li class="checked">${e.checked.map(esc).join(', ')}</li>\n` : ''}</ul>
+</div>`).join('\n')}
+<p class="orig">이 절의 중국어 원문: ${a(ch.original, 'GitHub에서 보기')}</p>
+`, 'endnotes', 'src-page'),
+}));
+const c = colophon(book);
+const colophonPage = wrap('판권', x(`<h1>판권</h1>
+<table class="colophon">
+${c.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v).replace(/https?:\/\/[^\s)]+/g, u => a(u, u.replace(/^https?:\/\//, '').replace(/\/$/, '')))}</td></tr>`).join('\n')}
+</table>
+${mdHtml([c.basis, c.text].filter(Boolean).join('\n\n'))}`), 'colophon');
+
 // ---------- 목차(nav: 절 → 항목, NCX도 같은 구조) ----------
-// 공개 예정 절은 하나씩 넣지 않는다. 차례 쪽의 「공개 예정」 덩어리로 가는 항목 하나를 「차례」 아래에 둔다.
-// 맨 끝에 두면 차례 쪽(본문보다 앞)으로 되돌아가는 링크가 되어 epubcheck가 읽기 순서 경고(NAV-011)를 낸다.
 const navTree = [
-  { href: 'front.xhtml', text: '머리말', subs: [] },
-  { href: 'contents.xhtml', text: '차례', subs: book.pending.length ? [{ href: 'contents.xhtml#pending', text: `공개 예정 ${book.pending.length}절` }] : [] },
-  ...chapterPages.map(p => ({
-    href: p.file, text: p.title,
-    subs: p.headings.filter(h => h.depth >= 2).map(h => ({ href: `${p.file}#${h.id}`, text: h.text })),
-  })),
+  { href: 'preface.xhtml', text: '책을 펴며', subs: [] },
+  { href: 'guide.xhtml', text: '읽는 법', subs: [] },
+  { href: 'contents.xhtml', text: '차례', subs: [] },
+  ...chapterPages.map(p => ({ href: p.file, text: p.title, subs: p.headings.filter(h => h.depth >= 2).map(h => ({ href: `${p.file}#${h.id}`, text: h.text })) })),
+  { href: 'sources.xhtml', text: '출처', subs: [] },
+  { href: 'colophon.xhtml', text: '판권', subs: [] },
 ];
 const navXhtml = wrap('목차', `<nav epub:type="toc" id="toc">
 <h1>목차</h1>
@@ -103,9 +141,10 @@ ${navTree.map(n => `<li><a href="${n.href}">${esc(n.text)}</a>${n.subs.length ? 
 <nav epub:type="landmarks" hidden="hidden">
 <h2>길잡이</h2>
 <ol>
-<li><a epub:type="titlepage" href="title.xhtml">표제지</a></li>
+<li><a epub:type="cover" href="cover.xhtml">표지</a></li>
 <li><a epub:type="toc" href="contents.xhtml">차례</a></li>
 <li><a epub:type="bodymatter" href="${chapterPages[0].file}">본문</a></li>
+<li><a epub:type="bibliography" href="sources.xhtml">출처</a></li>
 </ol>
 </nav>
 `, null);
@@ -129,10 +168,15 @@ ${navTree.map(navPoint).join('\n')}
 
 // ---------- OPF ----------
 const pages = [
+  { file: 'cover.xhtml', id: 'cover', xhtml: coverPage },
   { file: 'title.xhtml', id: 'titlepage', xhtml: titlePage },
-  { file: 'front.xhtml', id: 'front', xhtml: frontPage },
+  { file: 'preface.xhtml', id: 'preface', xhtml: prefacePage },
+  { file: 'guide.xhtml', id: 'guide', xhtml: guidePage },
   { file: 'contents.xhtml', id: 'contents', xhtml: contentsPage },
   ...chapterPages,
+  { file: 'sources.xhtml', id: 'sources', xhtml: sourcesIndex },
+  ...sourcePages,
+  { file: 'colophon.xhtml', id: 'colophon', xhtml: colophonPage },
 ];
 const modified = NOW.toISOString().replace(/\.\d{3}Z$/, 'Z');
 const opf = `<?xml version="1.0" encoding="UTF-8"?>
@@ -141,19 +185,35 @@ const opf = `<?xml version="1.0" encoding="UTF-8"?>
 <dc:identifier id="pub-id">${BOOK_ID}</dc:identifier>
 <dc:title>${esc(book.title)}</dc:title>
 <dc:language>ko</dc:language>
-<dc:creator>eternity4719</dc:creator>
-<dc:contributor>HowToLiveBetter-KR 기여자</dc:contributor>
-<dc:description>${esc(`${NOTICE} ${f.progress}.`)}</dc:description>
+<dc:creator id="author">eternity4719</dc:creator>
+<meta refines="#author" property="role" scheme="marc:relators">aut</meta>
+<dc:contributor id="editor">HowToLiveBetter-KR 기여자</dc:contributor>
+<meta refines="#editor" property="role" scheme="marc:relators">trl</meta>
+<dc:description>${esc(`${SUBTITLE}. ${book.entryCount}개 항목마다 무엇을 들이고 무엇을 얻는지, 근거는 얼마나 단단한지 적었습니다. ${NOTICE}`)}</dc:description>
+<dc:subject>생활 지침</dc:subject>
+<dc:subject>건강</dc:subject>
+<dc:subject>생활 법률</dc:subject>
+<dc:subject>가계 관리</dc:subject>
 <dc:source>${UPSTREAM}</dc:source>
-<dc:publisher>${REPO}</dc:publisher>
+<dc:publisher>HowToLiveBetter-KR (${REPO})</dc:publisher>
+<dc:relation>${SITE}</dc:relation>
 <dc:rights>CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)</dc:rights>
-<dc:date>${NOW.toISOString().slice(0, 10)}</dc:date>
+<dc:date>${book.stamp.slice(0, 10)}</dc:date>
 <meta property="dcterms:modified">${modified}</meta>
+<meta property="schema:accessMode">textual</meta>
+<meta property="schema:accessModeSufficient">textual</meta>
+<meta property="schema:accessibilityFeature">tableOfContents</meta>
+<meta property="schema:accessibilityFeature">structuralNavigation</meta>
+<meta property="schema:accessibilityFeature">alternativeText</meta>
+<meta property="schema:accessibilityHazard">none</meta>
+<meta property="schema:accessibilitySummary">본문은 모두 글자이고 제목과 목차로 이동할 수 있습니다. 그림은 표지뿐입니다.</meta>
+<meta name="cover" content="cover-image"/>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
 <item id="css" href="style.css" media-type="text/css"/>
+<item id="cover-image" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>
 ${pages.map(p => `<item id="${p.id}" href="${p.file}" media-type="application/xhtml+xml"/>`).join('\n')}
 </manifest>
 <spine toc="ncx">
@@ -175,6 +235,7 @@ const entries = [
   { name: 'OEBPS/nav.xhtml', data: Buffer.from(navXhtml) },
   { name: 'OEBPS/toc.ncx', data: Buffer.from(ncx) },
   { name: 'OEBPS/style.css', data: readFileSync(resolve(HERE, 'epub.css')) },
+  { name: 'OEBPS/cover.jpg', data: readFileSync(resolve(HERE, 'assets/cover.jpg')) },
   ...pages.map(p => ({ name: `OEBPS/${p.file}`, data: Buffer.from(p.xhtml) })),
 ];
 mkdirSync(dirname(OUT), { recursive: true });
