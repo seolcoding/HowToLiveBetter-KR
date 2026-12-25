@@ -3,13 +3,17 @@
 // pandoc(≥3.1)과 typst(≥0.13)가 PATH에 있거나 환경변수 PANDOC·TYPST로 지정돼 있을 때만 돈다.
 // 둘 중 하나라도 없으면 로컬에서는 건너뛰고(종료코드 0), CI(환경변수 CI)에서는 실패한다.
 // 글꼴은 Noto Serif/Sans CJK KR(CI는 fonts-noto-cjk). 판면은 template.typ에서만 고친다.
-import { writeFileSync, mkdirSync } from 'node:fs';
+// 원고의 여섯 칸은 entry.mjs가 읽고, 여기서는 template.typ의 #entry·#field·#src 같은 함수로 감싼 Markdown을 만든다.
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
-  DIST, ROOT, HERE, REPO, SITE, UPSTREAM, UPSTREAM_TITLE, DOWNLOADS, NOTICE, BASENAME,
-  readKrBook, rewriteHref, linkRefsMd, logSummary, frontFacts, fileSize, kb,
+  DIST, ROOT, HERE, BASENAME, readKrBook, rewriteHref, linkRefsMd, linkSelfRefs, linkIntroRefs, urlLabel,
+  logSummary, fileSize, kb,
 } from './lib.mjs';
+import { LABEL, markers, paragraphs, readerTodo } from './entry.mjs';
+import { shortTitle } from './html.mjs';
+import { SUBTITLE, preface, guide, glossary, colophon } from './front.mjs';
 
 const OUT = resolve(ROOT, process.argv[2] ?? resolve(DIST, `${BASENAME}.pdf`));
 const WORK = resolve(DIST, 'pdf-build');
@@ -29,7 +33,6 @@ if (missing.length) {
 }
 
 const book = readKrBook();
-const f = frontFacts(book);
 
 // ---------- 링크: 공개 절은 책 안 앵커, 미공개 절은 글자만, 그 밖은 GitHub 주소 ----------
 function rewriteLinks(md, src) {
@@ -53,61 +56,66 @@ function refMd(r) {
   return `\`#text(fill: luma(110), "${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}");\`{=typst}`;
 }
 
-// 항목 제목(### M. …)에 앵커 {#chNN-eM}. 「제N절 제M항」 링크가 여기로 온다. 같은 번호가 또 나오면 첫 것만.
-function anchorEntries(md, ch) {
-  const used = new Set();
-  return md.replace(/^(###\s+(\d+)\..*?)\s*$/gm, (all, h, n) => {
-    if (used.has(n)) return all;
-    used.add(n);
-    return `${h} {#${ch.id}-e${n}}`;
+// 맨 URL은 짧은 글자(doi:…, 사이트 이름)에 링크로 건다. pandoc의 자동 링크는 「…1479607；보건복지상담센터」처럼 뒤 글자까지 삼킨다.
+const mdUrl = u => `[${urlLabel(u).replace(/([\\`*_{}[\]<>#~])/g, '\\$1')}](<${u}>)`;
+const shortUrls = md => md
+  .replace(/<(https?:[^>\s]+)>/g, (_, u) => mdUrl(u))
+  .replace(/(^|[^<(\[\w/])(https?:\/\/[\x21-\x3b\x3d\x3f-\x7eㄱ-ㆎ가-힣]+)/g, (all, pre, url) => {
+    const m = url.match(url.includes('(') ? /^(.*?)([.,;:!?]*)$/ : /^(.*?)([.,;:!?)]*)$/);
+    return `${pre}${mdUrl(m[1])}${m[2]}`;
   });
-}
 
-const front = `# 머리말 {#front}
+const raw = t => `\`\`\`{=typst}\n${t}\n\`\`\``;
+const str = s => `"${s.replace(/\\(.)/g, '$1').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
-**비공식 현지화판입니다.** ${NOTICE}
-
-${f.localized}
-
-- ${f.chapterLine}
-- ${f.entryLine}
-${f.pendingLine ? `- ${f.pendingLine}. 본문에서 이 절들을 가리키는 곳에는 「공개 예정」이라고 적어 두었습니다.\n` : ''}- 웹에서 읽기: <${SITE}>
-- 내려받기: EPUB <${DOWNLOADS.epub}>, PDF <${DOWNLOADS.pdf}>, HTML <${DOWNLOADS.html}>
-- 원본 《${UPSTREAM_TITLE}》 저장소: <${UPSTREAM}>
-- 한국어판 저장소: <${REPO}>
-- 만든 시각: ${f.stamp}
-
-${f.license}
-`;
-
-// 공개 절을 절 번호 순으로 위에, 공개 예정 절은 끝에 한 문단으로. 「- 2. …」는 pandoc이 번호 목록으로 읽으므로 「제2절」로 쓴다.
-const contents = `# 공개 현황 {#contents}
-
-${f.progress}.
-
-${book.ready.map(c => `- 제${c.num}절 [${c.title}](#${c.id}) (항목 ${c.entries.length}개)`).join('\n')}
-${book.pending.length ? `
-**공개 예정 ${book.pending.length}절**: ${book.pending.map(c => `${c.num}. ${c.title}`).join(', ')}. 현지화와 검증이 끝나면 다음 판에 들어갑니다.
-` : ''}`;
-
-// pandoc의 맨 URL 자동 링크는 공백까지 삼킨다(「…1479607；보건복지상담센터」). 웹·EPUB과 같은 규칙으로 잘라 <…>로 감싼다.
-const wrapBareUrls = md => md.replace(/(^|[^<(\[\w/])(https?:\/\/[\x21-\x3b\x3d\x3f-\x7eㄱ-ㆎ가-힣]+)/g, (all, pre, url) => {
-  const m = url.match(url.includes('(') ? /^(.*?)([.,;:!?]*)$/ : /^(.*?)([.,;:!?)]*)$/);
-  return `${pre}<${m[1]}>${m[2]}`;
-});
+const text = (md, ch) => {
+  const self = (r, n) => `[${r}](#${ch.id}-e${n})`;
+  return shortUrls(linkSelfRefs(linkRefsMd(rewriteLinks(readerTodo(md), ch.src), book, refMd), ch, self));
+};
+const paras = (md, ch) => paragraphs(md).map(p => text(p, ch)).join('\n\n');
+const field = (label, md, ch) => md ? `${raw(`#field(${str(label)})[`)}\n\n${paras(md, ch)}\n\n${raw(']')}` : '';
 
 const chapters = book.ready.map(ch => {
-  const md = anchorEntries(wrapBareUrls(linkRefsMd(rewriteLinks(ch.md, ch.src), book, refMd)), ch).replace(/^(# .+?)\s*$/m, `$1 {#${ch.id}}`);
-  if (!md.includes(`{#${ch.id}}`)) throw new Error(`${ch.src}에서 1단계 제목을 찾지 못해 앵커를 달지 못했습니다`);
-  return `${md.trim()}\n\n중국어 원문: <${ch.original}>`;
+  const self = (r, n) => `[${r}](#${ch.id}-e${n})`;
+  const intro = shortUrls(linkIntroRefs(rewriteLinks(readerTodo(ch.parsed.head.replace(/^# .+$/m, '')), ch.src), ch, self));
+  const entries = ch.parsed.entries.map(e => {
+    const [value, grade, ...rest] = markers(e);
+    return [
+      raw(`#entry(${e.n}, ${str(e.title)}, ${str(value.v)}, ${str(value.c)}, ${str(grade.v)}, ${str(rest.map(m => m.v).join(' · '))}, <${ch.id}-s${e.n}>) <${ch.id}-e${e.n}>`),
+      paras(e.lead, ch),
+      field(LABEL.비용, e.cost, ch), field(LABEL.이득, e.gain, ch), field(LABEL.비고, e.note, ch),
+    ].filter(Boolean).join('\n\n');
+  });
+  const todo = ch.parsed.todo ? [raw('#unsure['), text(ch.parsed.todo, ch), raw(']')] : [];
+  return [raw(`#chapter(${ch.num}, ${str(ch.title)}) <${ch.id}>`), raw('#chapter-intro['), intro.trim(), raw(']'), raw('#chapter-contents()'), ...entries, ...todo].join('\n\n');
 });
 
-const body = [front, contents, ...chapters].join('\n\n');
+const sources = [raw('#sources-open()'), raw('#sources['), ...book.ready.flatMap(ch => [
+  raw(`#src-chapter(${ch.num}, ${str(ch.title)})`),
+  ...ch.parsed.entries.flatMap(e => [
+    raw(`#src(${e.n}, <${ch.id}-e${e.n}>)[`),
+    [...e.sources.map(x => text(x, ch)), ...(e.checked.length ? [e.checked.join(', ')] : [])].join('\n\n'),
+    raw(`] <${ch.id}-s${e.n}>`),
+  ]),
+]), raw(']')];
+
+const g = guide(book), c = colophon(book);
+const front = [
+  raw('#front-title("책을 펴며") <contents>'), preface(book),
+  raw('#front-title("읽는 법")'),
+  '## 항목의 짜임', g.parts, '## 근거 등급', g.grade, '## 가성비', g.value, '## 숫자 읽는 법', glossary, '## 먼저 확인할 것', g.caution,
+].join('\n\n');
+const back = [raw('#front-title("판권")'), raw(`#colophon(${c.rows.map(([k, v]) => `(${str(k)}, ${str(v)})`).join(', ')})`), shortUrls([c.basis, c.text].filter(Boolean).join('\n\n')).replace(/\[([^\]]*)\]\(<(https?:[^>]+)>\)/g, (_, t, u) => `[${u.replace(/^https?:\/\//, '')}](<${u}>)`)].join('\n\n');
+
+const body = [front, raw('#toc()'), raw('#body-start()'), ...chapters, ...sources, back].join('\n\n');
 mkdirSync(WORK, { recursive: true });
 mkdirSync(dirname(OUT), { recursive: true });
 const mdFile = join(WORK, 'book.md');
 const typFile = join(WORK, 'book.typ');
-writeFileSync(mdFile, body);
+// 「1~2분」의 물결표: 옛 pandoc은 ~를 그대로 써서 typst가 빈칸(nbsp)으로 읽는다. 자리표시로 바꿨다가 typst 파일에서 \~로 되돌린다.
+writeFileSync(mdFile, body.replace(/\\~/g, '\uE000'));
+const metaFile = join(WORK, 'meta.json');
+writeFileSync(metaFile, JSON.stringify({ booktitle: shortTitle(book), subtitle: SUBTITLE, stamp: book.stamp.slice(0, 10) }));
 
 const run = (cmd, args) => {
   try {
@@ -120,15 +128,35 @@ const run = (cmd, args) => {
 run(PANDOC, [
   '--from=gfm+attributes+raw_attribute', '--to=typst', '--wrap=none',
   `--template=${resolve(HERE, 'template.typ')}`,
-  '-V', `booktitle=${book.title}`,
-  '-V', `subtitle=${UPSTREAM_TITLE} 비공식 한국어 현지화판`,
-  '-V', `progress=${f.chapterLine} · ${f.entryLine}`,
-  ...(f.pendingLine ? ['-V', `pendingline=${f.pendingLine}`] : []),
-  '-V', `builddate=${book.stamp}`,
-  '-V', `commit=${book.commit.slice(0, 7) || '알 수 없음'}`,
-  '-V', `site=${SITE}`, '-V', `repo=${REPO}`, '-V', `upstream=${UPSTREAM}`,
+  // 표제는 명령줄이 아니라 파일로 넘긴다. 로캘이 UTF-8이 아닌 환경에서 명령줄 한글이 깨진다.
+  '--metadata-file', metaFile,
   '-o', typFile, mdFile,
 ]);
+// typst는 한 텍스트 덩어리에서 정규식 show 규칙(template.typ의 어절 box)이 맞을 때마다 한 단계씩
+// 깊어져 약 512번째에서 'maximum grouping depth exceeded'로 멈춘다(긴 비고·출처 한 문단).
+// 긴 줄은 문자열·코드 밖, 한글 어절 사이 공백 뒤에 폭 0인 #h(0pt)를 넣어 덩어리를 끊는다.
+const SPLIT_EVERY = 150;
+const hangul = c => /\p{Script=Hangul}/u.test(c || '');
+const splitLongRuns = line => {
+  if (line.split(' ').length <= SPLIT_EVERY) return line;
+  let out = '', inStr = false, inRaw = false, words = 0;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    out += c;
+    if (c === '\\') { if (i + 1 < line.length) out += line[++i]; continue; }
+    if (c === '"' && !inRaw) inStr = !inStr;
+    else if (c === '`' && !inStr) inRaw = !inRaw;
+    else if (c === ' ' && !inStr && !inRaw && ++words >= SPLIT_EVERY &&
+             hangul(line[i + 1]) && /[\p{Script=Hangul}.,)]/u.test(line[i - 1] || '')) {
+      out += '#h(0pt)';
+      words = 0;
+    }
+  }
+  return out;
+};
+// 옛 pandoc(3.1대)은 링크 바로 뒤 괄호를 `#link("…")[…](`로 이어 써서 typst가 함수 호출로 읽는다. ;로 식을 끊는다.
+const closeLinks = line => line.replace(/(#link\("[^"]*"\))(?=\()/g, '$1;').replace(/(?<!\\)\]\(/g, '];(');
+writeFileSync(typFile, readFileSync(typFile, 'utf8').split('\n').map(l => splitLongRuns(closeLinks(l))).join('\n').replace(/\uE000/g, '\\~'));
 const log = run(TYPST, ['compile', typFile, OUT, '--root', ROOT]);
 if (log.trim()) console.log(log.trim());
 

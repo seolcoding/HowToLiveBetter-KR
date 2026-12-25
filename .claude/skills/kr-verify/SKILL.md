@@ -8,7 +8,8 @@ description: 한국 현지화 파이프라인 S5 검증과 비교 보고서 생�
 ```bash
 node .claude/skills/kr-verify/scripts/verify.mjs            # runs/ 전체 검증, 결과가 바뀐 실행만 5-verify.md·meta.json 갱신
 node .claude/skills/kr-verify/scripts/verify.mjs R18a       # 한 실행만(옛 ID R01~R14, 새 ID R18a, 폴더 이름 전체 모두 됨)
-node .claude/skills/kr-verify/scripts/verify.mjs --check    # 파일을 쓰지 않음, 반려가 있으면 종료코드 1 (CI)
+node .claude/skills/kr-verify/scripts/verify.mjs --check    # 파일을 쓰지 않음, 반려가 있으면 종료코드 1
+node .claude/skills/kr-verify/scripts/verify.mjs --book --check   # 공개본(book-kr/)을 지금 원문과 대조 (CI). --book 35 처럼 절 하나만도 됨
 node .claude/skills/kr-verify/scripts/report.mjs            # main에서만 kr-harness/report.html 재생성(다른 브랜치는 안내만)
 ```
 

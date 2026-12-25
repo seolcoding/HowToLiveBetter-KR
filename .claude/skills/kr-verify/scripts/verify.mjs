@@ -2,6 +2,10 @@
 // 사용: node .claude/skills/kr-verify/scripts/verify.mjs [<ID>] [--check]
 //   인자 없음 = runs/ 전체, <ID> = 단일 실행(옛 R01~R14, 새 R18a 형식, 또는 폴더 이름 전체). 앞부분만 맞는 ID(R1)는 받지 않는다.
 //   --check = 파일을 쓰지 않고 반려가 있으면 종료코드 1(CI용).
+// 사용: node .claude/skills/kr-verify/scripts/verify.mjs --book [NN] [--check]
+//   실행 폴더가 아니라 공개본 book-kr/NN-*.md를 지금 원문 book/NN-*.md와 대조한다(README 표에서 ✅인 절).
+//   실행 폴더는 만들 때의 원문을 따른 기록이라, 원문을 병합하면 옛 실행이 모두 반려로 나온다. 독자가 보는 것은
+//   공개본이므로 CI는 --book --check를 쓴다(2026-12-25).
 // 판정: 통과 / 조건부 통과(경미) / 반려(구조적) — 결과는 각 runs/*/5-verify.md와 meta.json에 기록.
 // 결과가 지난번과 같으면(머리줄 날짜만 다르면) 파일을 다시 쓰지 않는다. 여러 세션이 인자 없이 돌려도
 // R01~R14 같은 남의 실행 파일이 날짜 한 줄 때문에 PR마다 바뀌어 충돌하는 일을 막는다.
@@ -289,6 +293,22 @@ if (isMain) {
   const args = process.argv.slice(2);
   const CHECK = args.includes('--check');
   const only = args.find((a) => !a.startsWith('--'));
+  if (args.includes('--book')) {
+    const readme = read(join(ROOT, 'book-kr', 'README.md'));
+    const files = readdirSync(join(ROOT, 'book-kr')).filter((f) => /^\d\d-.*\.md$/.test(f)).sort()
+      .filter((f) => (only ? f.startsWith(only.padStart(2, '0')) : readme.split('\n').some((l) => l.includes('✅') && new RegExp(`^\\|\\s*${Number(f.slice(0, 2))}\\s*\\|`).test(l))));
+    if (!files.length) { console.error('검증할 공개본이 없습니다'); process.exit(1); }
+    let fail = 0;
+    for (const f of files) {
+      const n = Number(f.slice(0, 2)), orig = origFile(n);
+      const v = orig ? verifyText(read(join(ROOT, 'book-kr', f)), read(orig)) : { verdict: '반려', issues: ['원본 파일을 찾을 수 없음'] };
+      if (v.verdict === '반려') fail++;
+      console.log(`제${String(n).padStart(2, '0')}절  ${v.verdict === '반려' ? '반려' : '통과'}  항목 ${v.entries ?? '—'}  TODO ${v.todos ?? 0}  이슈 ${v.issues.length}`);
+      for (const i of v.issues) console.log(`    - ${i}`);
+    }
+    console.log(`\n공개본 검증: ${files.length}절 중 반려 ${fail}`);
+    process.exit(CHECK && fail ? 1 : 0);
+  }
   // 순서는 run-id.mjs 규칙(옛 ID 번호순 → 새 ID 절·순번순). 하나만 고를 때는 ID 또는 폴더 이름과 정확히 같아야 한다.
   const dirs = sortRunDirs(listRunDirs(RUNS)).filter((d) => !only || matchRunDir(d, only));
   if (only && !dirs.length) {

@@ -1,28 +1,47 @@
-body { line-height: 1.6; }
-h1 { font-size: 1.5em; margin: 1em 0 0.6em; }
-h2 { font-size: 1.25em; margin: 1.2em 0 0.5em; }
-h3 { font-size: 1.1em; margin: 1.4em 0 0.4em; }
-p { margin: 0.6em 0; }
-ul, ol { padding-left: 1.4em; margin: 0.4em 0; }
-li { margin: 0.25em 0; }
-a { color: #3451b2; text-decoration: none; word-break: break-all; }
-code { font-family: monospace; font-size: 0.9em; }
-pre { white-space: pre-wrap; word-break: break-all; font-size: 0.85em; border: 1px solid #cccccc; padding: 0.5em; }
-table { border-collapse: collapse; width: 100%; font-size: 0.9em; margin: 0.8em 0; }
-th, td { border: 1px solid #999999; padding: 0.3em 0.4em; vertical-align: top; text-align: left; }
-blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid #cccccc; color: #555555; }
-hr { border: 0; border-top: 1px solid #cccccc; margin: 1.5em 0; }
-.cover h1 { font-size: 1.8em; }
-.cover p { color: #555555; }
-.cover { text-align: center; margin-top: 25%; }
-li.f-plain { list-style: none; margin-left: -1.4em; padding: 0.3em 0.6em; border-left: 3px solid #b07a00; background: #fff6dd; }
-li.f-src { font-size: 0.9em; }
-.label { font-weight: bold; }
-ol.contents li.pending { color: #555555; }
-.badge, .count { font-size: 0.85em; color: #555555; }
-.progress-lines { color: #333333; }
-.pending h2 { font-size: 1.1em; }
-.pending, .pending-list { color: #555555; }
-.ref-pending { color: #666666; }
-.ref-badge { font-size: 0.8em; border: 1px dashed #999999; border-radius: 0.6em; padding: 0 0.35em; white-space: nowrap; }
-.orig { font-size: 0.9em; color: #555555; margin-top: 2em; }
+/* 전자책 단말기는 글꼴·크기·여백을 독자가 정한다. 여기서는 위계와 간격만 잡고 본문 글꼴은 지정하지 않는다. */
+body { line-height: 1.75; word-break: keep-all; overflow-wrap: break-word; }
+p { margin: 0 0 0.8em; }
+a { color: #1f3bd1; text-decoration: none; }
+h1, h2, h3 { line-height: 1.4; font-weight: bold; page-break-after: avoid; break-after: avoid; }
+h1 { font-size: 1.6em; margin: 1.5em 0 1em; }
+h2 { font-size: 1.15em; margin: 1.8em 0 0.5em; }
+ul, ol { margin: 0 0 0.8em; padding-left: 1.3em; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92em; margin: 0.8em 0; }
+th, td { border-top: 1px solid #999; padding: 0.5em 0.5em 0.5em 0; text-align: left; vertical-align: top; }
+
+.cover-page { margin: 0; padding: 0; }
+.cover { text-align: center; margin: 0; }
+.cover img { max-width: 100%; max-height: 100vh; }
+.titlepage { text-align: center; margin-top: 22%; }
+.titlepage h1 { font-size: 2em; margin: 0.4em 0; }
+.titlepage .orig { font-size: 0.9em; }
+.titlepage .sub { margin-bottom: 4em; }
+
+ol.contents, ul.contents-back { list-style: none; padding: 0; }
+ol.contents li, ul.contents-back li { margin: 0.55em 0; }
+ol.contents .n { display: inline-block; width: 1.9em; font-weight: bold; }
+.glossary p { padding-left: 1em; text-indent: -1em; }
+
+.ch-head { margin: 2.5em 0 1.6em; padding-top: 0.8em; border-top: 5px solid #1f3bd1; }
+.ch-no { font-size: 2.8em; line-height: 1; font-weight: bold; color: #1f3bd1; margin: 0 0 0.3em; }
+.ch-head h1 { margin: 0; font-size: 1.7em; }
+
+.entry { margin: 2.2em 0 0; padding-top: 1.2em; border-top: 1px solid #bbb; }
+.entry h2 { margin: 0; font-size: 1.18em; }
+.entry .no { color: #1f3bd1; }
+.marks { font-size: 0.8em; margin: 0.4em 0 0.9em; line-height: 1.7; }
+.marks .best { background: #ffe14a; color: #111; font-weight: bold; padding: 0 0.3em; }
+.marks .good, .marks .m-grade { font-weight: bold; }
+.entry h3 { font-size: 0.9em; margin: 1.1em 0 0.2em; }
+.to-src { font-size: 0.82em; margin-top: 0.8em; }
+.unsure { margin-top: 2.5em; font-size: 0.9em; }
+.ref-badge { font-size: 0.85em; }
+
+.src-page { font-size: 0.86em; line-height: 1.6; }
+.src { margin: 0 0 1em; }
+.src-no { font-weight: bold; margin: 0 0 0.1em; }
+.src ul { list-style: none; padding: 0; margin: 0; }
+.src li { margin: 0 0 0.35em; word-break: normal; overflow-wrap: anywhere; }
+.orig { font-size: 0.95em; }
+table.colophon th { width: 5.5em; font-weight: normal; }
+table.colophon td { overflow-wrap: anywhere; }
